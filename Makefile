@@ -2,7 +2,7 @@ CC      = gcc
 CFLAGS  = -std=c17 -Wall -Wextra -pedantic
 TARGET  = ipk-L4-scan
 
-SRCS    = main.c args.c ports.c
+SRCS    = main.c args.c ports.c resolver.c
 OBJS    = $(SRCS:.c=.o)
 
 .PHONY: all clean test NixDevShellName

@@ -6,6 +6,7 @@
 
 #include "args.h"
 #include "ports.h"
+#include "resolver.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,16 +21,20 @@ int main(int argc, char *argv[])
     int *tcpPorts = parsePorts(cfg.tcpPorts, &tcpCount);
     int *udpPorts = parsePorts(cfg.udpPorts, &udpCount);
 
-    // debug print - will be removed in later commits
-    printf("Interface : %s\n", cfg.interface);
-    printf("Host      : %s\n", cfg.host);
-    printf("TCP ports : %s\n", cfg.tcpPorts ? cfg.tcpPorts : "(none)");
-    printf("UDP ports : %s\n", cfg.udpPorts ? cfg.udpPorts : "(none)");
-    printf("Timeout   : %d ms\n", cfg.timeoutMs);
-
-    // TODO: resolve HOST to IP addresses (getaddrinfo)
+    // resolve HOST to one or more IP addresses
+    struct addrinfo *addrList = resolveHost(cfg.host);
+    if (addrList == NULL) {
+        free(tcpPorts);
+        free(udpPorts);
+        return EXIT_FAILURE;
+    }
+ 
     // TODO: TCP SYN scanning
     // TODO: UDP scanning
-
+ 
+    freeaddrinfo(addrList);
+    free(tcpPorts);
+    free(udpPorts);
+    
     return EXIT_SUCCESS;
 }
