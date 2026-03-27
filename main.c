@@ -29,16 +29,20 @@ int main(int argc, char *argv[])
         free(udpPorts);
         return EXIT_FAILURE;
     }
- 
-    // run TCP connect scan on the first resolved IP
+
+    // run TCP scan
     if (tcpCount > 0 && addrList != NULL) {
-        printf("\nStarting TCP scan...\n");
-        for (size_t i = 0; i < tcpCount; i++) {
-            scanTcpPort(addrList, tcpPorts[i]);
+        for (struct addrinfo *ai = addrList; ai != NULL; ai = ai->ai_next) {
+            scanTCP(cfg.interface, ai, tcpPorts, tcpCount, cfg.timeoutMs);
         }
     }
 
-    // TODO: UDP scanning
+    // run UDP scan
+    if (udpCount > 0 && addrList != NULL) {
+        for (struct addrinfo *ai = addrList; ai != NULL; ai = ai->ai_next) {
+            scanUDP(cfg.interface, ai, udpPorts, udpCount, cfg.timeoutMs);
+        }
+    }
  
     freeaddrinfo(addrList);
     free(tcpPorts);

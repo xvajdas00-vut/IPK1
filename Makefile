@@ -1,5 +1,6 @@
 CC      = gcc
 CFLAGS  = -std=c17 -Wall -Wextra -pedantic
+LIBS	= -lpcap
 TARGET  = ipk-L4-scan
 
 SRCS    = main.c args.c ports.c resolver.c scanner.c

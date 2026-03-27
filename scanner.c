@@ -4,6 +4,7 @@
  * @author xvajdas00 - Samuel Vajda
  */
 
+#define _DEFAULT_SOURCE
 #define _POSIX_C_SOURCE 200809L
 
 #include "scanner.h"
@@ -14,31 +15,42 @@
 #include <netinet/in.h>
 #include <netdb.h>
 #include <arpa/inet.h>
+#include <sys/types.h>
+#include <pcap.h>
 
-void scanTcpPort(struct addrinfo *targetIp, int port)
+void scanTCP(const char *iface, const struct addrinfo *ai,
+             const int *ports, size_t portCount, int timeoutMs)
 {
-    // create stream socket for TCP
-    int sock = socket(targetIp->ai_family, SOCK_STREAM, 0);
-    if (sock < 0) {
-        return; 
+    // Len aby nám kompilátor nenadával, že sme zatiaľ nepoužili tieto premenné
+    (void)ai;
+    (void)ports;
+
+    char errbuf[PCAP_ERRBUF_SIZE];
+    pcap_t *handle;
+
+    // Otvoríme interface pre odpočúvanie
+    handle = pcap_open_live(iface, BUFSIZ, 1, timeoutMs, errbuf);
+    if (handle == NULL) {
+        fprintf(stderr, "Couldn't open device %s: %s\n", iface, errbuf);
+        return;
     }
 
-    // inject the target port into the resolved address structure
-    if (targetIp->ai_family == AF_INET) {
-        ((struct sockaddr_in *)targetIp->ai_addr)->sin_port = htons(port);
-    } else {
-        ((struct sockaddr_in6 *)targetIp->ai_addr)->sin6_port = htons(port);
-    }
+    printf("Pcap successfully opened interface: %s for %zu TCP ports\n", iface, portCount);
 
-    // attempt to establish a connection
-    int result = connect(sock, targetIp->ai_addr, targetIp->ai_addrlen);
+    // TODO: RAW socket, odoslanie SYN, čítanie odpovedí
 
-    if (result == 0) {
-        printf("TCP Port %d is OPEN\n", port);
-    } else {
-        printf("TCP Port %d is CLOSED\n", port);
-    }
+    // Zatvorenie pcap
+    pcap_close(handle);
+}
 
-    // clean up the socket
-    close(sock);
+void scanUDP(const char *iface, const struct addrinfo *ai,
+             const int *ports, size_t portCount, int timeoutMs)
+{
+    (void)iface;
+    (void)ai;
+    (void)ports;
+    (void)portCount;
+    (void)timeoutMs;
+    
+    // Zatiaľ prázdne
 }
