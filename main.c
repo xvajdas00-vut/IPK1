@@ -7,6 +7,7 @@
 #include "args.h"
 #include "ports.h"
 #include "resolver.h"
+#include "scanner.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -29,7 +30,14 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
  
-    // TODO: TCP SYN scanning
+    // run TCP connect scan on the first resolved IP
+    if (tcpCount > 0 && addrList != NULL) {
+        printf("\nStarting TCP scan...\n");
+        for (size_t i = 0; i < tcpCount; i++) {
+            scanTcpPort(addrList, tcpPorts[i]);
+        }
+    }
+
     // TODO: UDP scanning
  
     freeaddrinfo(addrList);

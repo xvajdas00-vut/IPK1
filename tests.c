@@ -53,6 +53,7 @@ static void testParseRange(void)
     assert(count == 5);
     assert(ports != NULL);
     assert(ports[0] == 1);
+    assert(ports[2] == 3);
     assert(ports[4] == 5);
 
     free(ports);
