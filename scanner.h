@@ -12,6 +12,9 @@
 
 #include <netdb.h>
 #include <stddef.h>
+#include <signal.h>
+
+extern volatile sig_atomic_t gQuit;
 
 /**
  * @brief Performs a TCP SYN scan on a list of ports for a single address.

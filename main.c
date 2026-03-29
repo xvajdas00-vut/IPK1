@@ -11,9 +11,28 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <signal.h>
+
+// set to 1 by signal handler to request graceful exit
+volatile sig_atomic_t gQuit = 0;
+
+/**
+ * @brief Signal handler for SIGINT and SIGTERM.
+ * @param sig signal number (unused)
+ */
+static void handleSignal(int sig)
+{
+    (void)sig;
+    gQuit = 1;
+}
+
+/* ------------------------------------------------------------------ */
 
 int main(int argc, char *argv[])
 {
+    signal(SIGINT,  handleSignal);
+    signal(SIGTERM, handleSignal);
+
     ScanConfig cfg = parseArgs(argc, argv);
     validateConfig(&cfg);
 
@@ -30,23 +49,17 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
-    // run TCP scan
-    if (tcpCount > 0 && addrList != NULL) {
-        for (struct addrinfo *ai = addrList; ai != NULL; ai = ai->ai_next) {
+    // scan each resolved address
+    for (struct addrinfo *ai = addrList; ai != NULL && !gQuit; ai = ai->ai_next) {
+        if (tcpCount > 0)
             scanTCP(cfg.interface, ai, tcpPorts, tcpCount, cfg.timeoutMs);
-        }
+        if (udpCount > 0)
+            scanUDP(cfg.interface, ai, udpPorts, udpCount, cfg.timeoutMs);
     }
 
-    // run UDP scan
-    if (udpCount > 0 && addrList != NULL) {
-        for (struct addrinfo *ai = addrList; ai != NULL; ai = ai->ai_next) {
-            scanUDP(cfg.interface, ai, udpPorts, udpCount, cfg.timeoutMs);
-        }
-    }
- 
     freeaddrinfo(addrList);
     free(tcpPorts);
     free(udpPorts);
-    
+
     return EXIT_SUCCESS;
 }
