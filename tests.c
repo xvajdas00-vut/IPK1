@@ -91,8 +91,40 @@ static void testParseReversedRange(void)
     printf("[PASS] parsePorts: reversed range\n");
 }
 
+static void testParseZeroPort(void)
+{
+    size_t count = 0;
+    int *ports = parsePorts("0", &count); // Port 0 is generally invalid for scanning
+
+    assert(ports == NULL);
+
+    printf("[PASS] parsePorts: zero port\n");
+}
+
+static void testParseNonNumeric(void)
+{
+    size_t count = 0;
+    int *ports = parsePorts("80,http,443", &count); // Includes string instead of number
+
+    assert(ports == NULL);
+
+    printf("[PASS] parsePorts: non-numeric string\n");
+}
+
+static void testParseEmptyString(void)
+{
+    size_t count = 0;
+    int *ports = parsePorts("", &count);
+
+    assert(ports == NULL);
+    assert(count == 0);
+
+    printf("[PASS] parsePorts: empty string\n");
+}
+
+
 /* ------------------------------------------------------------------ */
-/*  resolveHost tests                                                   */
+/* resolveHost tests                                                   */
 /* ------------------------------------------------------------------ */
 
 static void testResolveLocalhost(void)
@@ -125,6 +157,26 @@ static void testResolveInvalidHost(void)
     printf("[PASS] resolveHost: invalid hostname\n");
 }
 
+static void testResolveIPv6String(void)
+{
+    struct addrinfo *result = resolveHost("::1");
+
+    assert(result != NULL);
+
+    freeaddrinfo(result);
+    printf("[PASS] resolveHost: IPv6 address string\n");
+}
+
+static void testResolveValidDomain(void)
+{
+    struct addrinfo *result = resolveHost("example.com"); 
+
+    assert(result != NULL);
+
+    freeaddrinfo(result);
+    printf("[PASS] resolveHost: valid external domain\n");
+}
+
 /* ------------------------------------------------------------------ */
 
 int main(void)
@@ -137,10 +189,18 @@ int main(void)
     testParseNullInput();
     testParseInvalidPort();
     testParseReversedRange();
+    
+    testParseZeroPort();
+    testParseNonNumeric();
+    testParseEmptyString();
+
     testResolveLocalhost();
     testResolveIPv4String();
     testResolveInvalidHost();
 
-    printf("\nAll tests passed.\n");
+    testResolveIPv6String();
+    testResolveValidDomain();
+
+    printf("\nAll tests passed successfully.\n");
     return EXIT_SUCCESS;
 }
