@@ -9,9 +9,9 @@
 #include "ports.h"
 #include "resolver.h"
 
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <assert.h>
 
 /* ------------------------------------------------------------------ */
 /*  parsePorts tests                                                    */
@@ -20,7 +20,7 @@
 static void testParseSinglePort(void)
 {
     size_t count = 0;
-    int *ports = parsePorts("22", &count);
+    int* ports = parsePorts("22", &count);
 
     assert(count == 1);
     assert(ports != NULL);
@@ -33,7 +33,7 @@ static void testParseSinglePort(void)
 static void testParseCommaSeparated(void)
 {
     size_t count = 0;
-    int *ports = parsePorts("22,80,443", &count);
+    int* ports = parsePorts("22,80,443", &count);
 
     assert(count == 3);
     assert(ports != NULL);
@@ -48,7 +48,7 @@ static void testParseCommaSeparated(void)
 static void testParseRange(void)
 {
     size_t count = 0;
-    int *ports = parsePorts("1-5", &count);
+    int* ports = parsePorts("1-5", &count);
 
     assert(count == 5);
     assert(ports != NULL);
@@ -63,7 +63,7 @@ static void testParseRange(void)
 static void testParseNullInput(void)
 {
     size_t count = 0;
-    int *ports = parsePorts(NULL, &count);
+    int* ports = parsePorts(NULL, &count);
 
     assert(ports == NULL);
     assert(count == 0);
@@ -74,7 +74,7 @@ static void testParseNullInput(void)
 static void testParseInvalidPort(void)
 {
     size_t count = 0;
-    int *ports = parsePorts("99999", &count);
+    int* ports = parsePorts("99999", &count);
 
     assert(ports == NULL);
 
@@ -84,7 +84,7 @@ static void testParseInvalidPort(void)
 static void testParseReversedRange(void)
 {
     size_t count = 0;
-    int *ports = parsePorts("100-50", &count);
+    int* ports = parsePorts("100-50", &count);
 
     assert(ports == NULL);
 
@@ -94,7 +94,7 @@ static void testParseReversedRange(void)
 static void testParseZeroPort(void)
 {
     size_t count = 0;
-    int *ports = parsePorts("0", &count); // Port 0 is generally invalid for scanning
+    int* ports = parsePorts("0", &count); // Port 0 is generally invalid for scanning
 
     assert(ports == NULL);
 
@@ -104,7 +104,7 @@ static void testParseZeroPort(void)
 static void testParseNonNumeric(void)
 {
     size_t count = 0;
-    int *ports = parsePorts("80,http,443", &count); // Includes string instead of number
+    int* ports = parsePorts("80,http,443", &count); // Includes string instead of number
 
     assert(ports == NULL);
 
@@ -114,7 +114,7 @@ static void testParseNonNumeric(void)
 static void testParseEmptyString(void)
 {
     size_t count = 0;
-    int *ports = parsePorts("", &count);
+    int* ports = parsePorts("", &count);
 
     assert(ports == NULL);
     assert(count == 0);
@@ -122,14 +122,13 @@ static void testParseEmptyString(void)
     printf("[PASS] parsePorts: empty string\n");
 }
 
-
 /* ------------------------------------------------------------------ */
 /* resolveHost tests                                                   */
 /* ------------------------------------------------------------------ */
 
 static void testResolveLocalhost(void)
 {
-    struct addrinfo *result = resolveHost("localhost");
+    struct addrinfo* result = resolveHost("localhost");
 
     assert(result != NULL);
     assert(result->ai_addr != NULL);
@@ -140,7 +139,7 @@ static void testResolveLocalhost(void)
 
 static void testResolveIPv4String(void)
 {
-    struct addrinfo *result = resolveHost("127.0.0.1");
+    struct addrinfo* result = resolveHost("127.0.0.1");
 
     assert(result != NULL);
 
@@ -150,7 +149,7 @@ static void testResolveIPv4String(void)
 
 static void testResolveInvalidHost(void)
 {
-    struct addrinfo *result = resolveHost("this.definitely.does.not.exist.invalid");
+    struct addrinfo* result = resolveHost("this.definitely.does.not.exist.invalid");
 
     assert(result == NULL);
 
@@ -159,7 +158,7 @@ static void testResolveInvalidHost(void)
 
 static void testResolveIPv6String(void)
 {
-    struct addrinfo *result = resolveHost("::1");
+    struct addrinfo* result = resolveHost("::1");
 
     assert(result != NULL);
 
@@ -169,7 +168,7 @@ static void testResolveIPv6String(void)
 
 static void testResolveValidDomain(void)
 {
-    struct addrinfo *result = resolveHost("example.com"); 
+    struct addrinfo* result = resolveHost("example.com");
 
     assert(result != NULL);
 
@@ -189,7 +188,7 @@ int main(void)
     testParseNullInput();
     testParseInvalidPort();
     testParseReversedRange();
-    
+
     testParseZeroPort();
     testParseNonNumeric();
     testParseEmptyString();

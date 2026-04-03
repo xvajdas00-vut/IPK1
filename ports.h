@@ -15,6 +15,6 @@
  * @param count    output - number of ports in the returned array
  * @return heap-allocated int array, caller must free(). NULL on error.
  */
-int *parsePorts(const char *portStr, size_t *count);
+int* parsePorts(const char* portStr, size_t* count);
 
 #endif

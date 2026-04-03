@@ -11,8 +11,8 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include <netdb.h>
-#include <stddef.h>
 #include <signal.h>
+#include <stddef.h>
 
 extern volatile sig_atomic_t gQuit;
 
@@ -24,9 +24,9 @@ extern volatile sig_atomic_t gQuit;
  * @param portCount number of ports in the array
  * @param timeoutMs response timeout in milliseconds
  */
-void scanTCP(const char *interface, const struct addrinfo *ai,
-             const int *ports, size_t portCount, int timeoutMs);
- 
+void scanTCP(const char* interface, const struct addrinfo* ai,
+    const int* ports, size_t portCount, int timeoutMs);
+
 /**
  * @brief Performs a UDP scan on a list of ports for a single address.
  * @param interface network interface to use
@@ -35,7 +35,7 @@ void scanTCP(const char *interface, const struct addrinfo *ai,
  * @param portCount number of ports in the array
  * @param timeoutMs response timeout in milliseconds
  */
-void scanUDP(const char *interface, const struct addrinfo *ai,
-             const int *ports, size_t portCount, int timeoutMs);
+void scanUDP(const char* interface, const struct addrinfo* ai,
+    const int* ports, size_t portCount, int timeoutMs);
 
 #endif

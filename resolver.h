@@ -18,6 +18,6 @@
  * @param host  hostname or IP address string
  * @return addrinfo linked list, caller must freeaddrinfo(). NULL on error.
  */
-struct addrinfo *resolveHost(const char *host);
+struct addrinfo* resolveHost(const char* host);
 
 #endif

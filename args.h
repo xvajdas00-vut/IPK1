@@ -11,11 +11,11 @@
  * @brief Holds all user-supplied arguments after parsing.
  */
 typedef struct {
-    char *interface;
-    char *host;
-    char *tcpPorts;
-    char *udpPorts;
-    int   timeoutMs;
+    char* interface;
+    char* host;
+    char* tcpPorts;
+    char* udpPorts;
+    int timeoutMs;
 } ScanConfig;
 
 /**
@@ -24,12 +24,12 @@ typedef struct {
  * @param argv argument vector
  * @return populated ScanConfig (exits on error)
  */
-ScanConfig parseArgs(int argc, char *argv[]);
+ScanConfig parseArgs(int argc, char* argv[]);
 
 /**
  * @brief Validates that required fields in ScanConfig are set.
  * @param cfg pointer to populated ScanConfig
  */
-void validateConfig(const ScanConfig *cfg);
+void validateConfig(const ScanConfig* cfg);
 
 #endif

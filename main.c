@@ -9,9 +9,9 @@
 #include "resolver.h"
 #include "scanner.h"
 
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <signal.h>
 
 // set to 1 by signal handler to request graceful exit
 volatile sig_atomic_t gQuit = 0;
@@ -28,9 +28,9 @@ static void handleSignal(int sig)
 
 /* ------------------------------------------------------------------ */
 
-int main(int argc, char *argv[])
+int main(int argc, char* argv[])
 {
-    signal(SIGINT,  handleSignal);
+    signal(SIGINT, handleSignal);
     signal(SIGTERM, handleSignal);
 
     ScanConfig cfg = parseArgs(argc, argv);
@@ -38,11 +38,11 @@ int main(int argc, char *argv[])
 
     // parse port strings into arrays
     size_t tcpCount = 0, udpCount = 0;
-    int *tcpPorts = parsePorts(cfg.tcpPorts, &tcpCount);
-    int *udpPorts = parsePorts(cfg.udpPorts, &udpCount);
+    int* tcpPorts = parsePorts(cfg.tcpPorts, &tcpCount);
+    int* udpPorts = parsePorts(cfg.udpPorts, &udpCount);
 
     // resolve HOST to one or more IP addresses
-    struct addrinfo *addrList = resolveHost(cfg.host);
+    struct addrinfo* addrList = resolveHost(cfg.host);
     if (addrList == NULL) {
         free(tcpPorts);
         free(udpPorts);
@@ -50,7 +50,7 @@ int main(int argc, char *argv[])
     }
 
     // scan each resolved address
-    for (struct addrinfo *ai = addrList; ai != NULL && !gQuit; ai = ai->ai_next) {
+    for (struct addrinfo* ai = addrList; ai != NULL && !gQuit; ai = ai->ai_next) {
         if (tcpCount > 0)
             scanTCP(cfg.interface, ai, tcpPorts, tcpCount, cfg.timeoutMs);
         if (udpCount > 0)

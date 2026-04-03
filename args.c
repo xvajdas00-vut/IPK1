@@ -6,12 +6,12 @@
 
 #include "args.h"
 
+#include <getopt.h>
+#include <ifaddrs.h>
+#include <net/if.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <ifaddrs.h>
-#include <getopt.h>
-#include <net/if.h>
 
 /* ------------------------------------------------------------------ */
 
@@ -19,7 +19,7 @@
  * @brief Prints usage information to stdout.
  * @param progName argv[0]
  */
-static void printUsage(const char *progName)
+static void printUsage(const char* progName)
 {
     printf("Usage:\n");
     printf("  %s -i INTERFACE [-t PORTS] [-u PORTS] [-w TIMEOUT] HOST\n", progName);
@@ -47,7 +47,7 @@ static void printUsage(const char *progName)
  */
 static void listInterfaces(void)
 {
-    struct ifaddrs *ifList = NULL;
+    struct ifaddrs* ifList = NULL;
 
     if (getifaddrs(&ifList) != 0) {
         perror("getifaddrs");
@@ -56,9 +56,9 @@ static void listInterfaces(void)
 
     // track already-printed names to avoid duplicates
     char printed[64][IF_NAMESIZE];
-    int  printedCount = 0;
+    int printedCount = 0;
 
-    for (struct ifaddrs *cur = ifList; cur != NULL; cur = cur->ifa_next) {
+    for (struct ifaddrs* cur = ifList; cur != NULL; cur = cur->ifa_next) {
         if (cur->ifa_name == NULL)
             continue;
 
@@ -81,15 +81,14 @@ static void listInterfaces(void)
     freeifaddrs(ifList);
 }
 
-
-ScanConfig parseArgs(int argc, char *argv[])
+ScanConfig parseArgs(int argc, char* argv[])
 {
     ScanConfig cfg = {
-        .interface  = NULL,
-        .host       = NULL,
-        .tcpPorts   = NULL,
-        .udpPorts   = NULL,
-        .timeoutMs  = 1000
+        .interface = NULL,
+        .host = NULL,
+        .tcpPorts = NULL,
+        .udpPorts = NULL,
+        .timeoutMs = 1000
     };
 
     // handle --help manually
@@ -109,36 +108,36 @@ ScanConfig parseArgs(int argc, char *argv[])
     int opt;
     while ((opt = getopt(argc, argv, "hi:t:u:w:")) != -1) {
         switch (opt) {
-            case 'h':
-                printUsage(argv[0]);
-                exit(EXIT_SUCCESS);
+        case 'h':
+            printUsage(argv[0]);
+            exit(EXIT_SUCCESS);
 
-            case 'i':
-                cfg.interface = optarg;
-                break;
+        case 'i':
+            cfg.interface = optarg;
+            break;
 
-            case 't':
-                cfg.tcpPorts = optarg;
-                break;
+        case 't':
+            cfg.tcpPorts = optarg;
+            break;
 
-            case 'u':
-                cfg.udpPorts = optarg;
-                break;
+        case 'u':
+            cfg.udpPorts = optarg;
+            break;
 
-            case 'w': {
-                // atoi returns 0 on failure, treat that as invalid
-                int val = atoi(optarg);
-                if (val <= 0) {
-                    fprintf(stderr, "Error: -w expects a positive integer, got '%s'\n", optarg);
-                    exit(EXIT_FAILURE);
-                }
-                cfg.timeoutMs = val;
-                break;
-            }
-
-            default:
-                fprintf(stderr, "Unknown option. Use -h for help.\n");
+        case 'w': {
+            // atoi returns 0 on failure, treat that as invalid
+            int val = atoi(optarg);
+            if (val <= 0) {
+                fprintf(stderr, "Error: -w expects a positive integer, got '%s'\n", optarg);
                 exit(EXIT_FAILURE);
+            }
+            cfg.timeoutMs = val;
+            break;
+        }
+
+        default:
+            fprintf(stderr, "Unknown option. Use -h for help.\n");
+            exit(EXIT_FAILURE);
         }
     }
 
@@ -149,7 +148,7 @@ ScanConfig parseArgs(int argc, char *argv[])
     return cfg;
 }
 
-void validateConfig(const ScanConfig *cfg)
+void validateConfig(const ScanConfig* cfg)
 {
     if (cfg->interface == NULL) {
         fprintf(stderr, "Error: -i INTERFACE is required.\n");
