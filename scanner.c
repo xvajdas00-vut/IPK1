@@ -89,6 +89,8 @@ static int getLinkHdrLen(pcap_t* handle)
         return 16;
     if (dlt == DLT_LOOP || dlt == DLT_NULL)
         return 4;
+    if (dlt == DLT_RAW)
+        return 0;
     return 0;
 }
 
@@ -315,7 +317,7 @@ void scanUDP(const char* interface, const struct addrinfo* ai, const int* ports,
     size_t portCount, int timeoutMs)
 {
     char errbuf[PCAP_ERRBUF_SIZE];
-    pcap_t* handle = pcap_open_live(interface, BUFSIZ, 1, 10, errbuf);
+    pcap_t* handle = pcap_open_live(interface, BUFSIZ, 1, 1, errbuf);
     if (handle == NULL) {
         fprintf(stderr, "Couldn't open device %s: %s\n", interface, errbuf);
         return;
@@ -366,19 +368,18 @@ void scanUDP(const char* interface, const struct addrinfo* ai, const int* ports,
             d->sin6_port = htons((uint16_t)ports[i]);
         }
 
-        // send empty UDP probe
-        sendto(udpSock, "", 0, 0, (struct sockaddr*)&dstAddr, ai->ai_addrlen);
-
         struct timeval start;
         gettimeofday(&start, NULL);
         int portDone = 0;
+
+        // send empty UDP probe AFTER we're ready to capture
+        sendto(udpSock, "", 0, 0, (struct sockaddr*)&dstAddr, ai->ai_addrlen);
 
         while (elapsedMs(start) < timeoutMs && !gQuit) {
             struct pcap_pkthdr* header;
             const u_char* pktData;
             int res = pcap_next_ex(handle, &header, &pktData);
             if (res <= 0) {
-                usleep(1000);
                 continue;
             }
 
@@ -391,12 +392,21 @@ void scanUDP(const char* interface, const struct addrinfo* ai, const int* ports,
                     continue;
                 const struct icmphdr* icmpResp = (const struct icmphdr*)((const u_char*)ipResp + ipResp->ihl * 4);
 
-                // ICMP type 3 code 3 = port unreachable → closed
+                // ICMP type 3 code 3 = port unreachable - closed
+                // ICMP type 3 other codes = filtered (admin prohibited, etc.)
                 if (icmpResp->type == ICMP_DEST_UNREACH && icmpResp->code == ICMP_PORT_UNREACH) {
                     const struct iphdr* innerIp = (const struct iphdr*)((const u_char*)icmpResp + 8);
                     const struct udphdr* innerUdp = (const struct udphdr*)((const u_char*)innerIp + innerIp->ihl * 4);
                     innerDstPort = ntohs(innerUdp->dest);
                     isPortUnreachable = 1;
+                } else if (icmpResp->type == ICMP_DEST_UNREACH) {
+                    const struct iphdr* innerIp = (const struct iphdr*)((const u_char*)icmpResp + 8);
+                    const struct udphdr* innerUdp = (const struct udphdr*)((const u_char*)innerIp + innerIp->ihl * 4);
+                    if (ntohs(innerUdp->dest) == (uint16_t)ports[i]) {
+                        printf("%s %d udp filtered\n", ipStr, ports[i]);
+                        portDone = 1;
+                        break;
+                    }
                 }
             } else {
                 const struct ip6_hdr* ip6Resp = (const struct ip6_hdr*)(pktData + linkHdrLen);
@@ -404,12 +414,21 @@ void scanUDP(const char* interface, const struct addrinfo* ai, const int* ports,
                     continue;
                 const struct icmp6_hdr* icmp6Resp = (const struct icmp6_hdr*)((const u_char*)ip6Resp + sizeof(struct ip6_hdr));
 
-                // ICMPv6 type 1 code 4 = port unreachable → closed
+                // ICMPv6 type 1 code 4 = port unreachable - closed
+                // ICMPv6 type 1 other codes = filtered (admin prohibited, etc.)
                 if (icmp6Resp->icmp6_type == ICMP6_DST_UNREACH && icmp6Resp->icmp6_code == ICMP6_DST_UNREACH_NOPORT) {
                     const struct ip6_hdr* innerIp6 = (const struct ip6_hdr*)((const u_char*)icmp6Resp + sizeof(struct icmp6_hdr));
                     const struct udphdr* innerUdp = (const struct udphdr*)((const u_char*)innerIp6 + sizeof(struct ip6_hdr));
                     innerDstPort = ntohs(innerUdp->dest);
                     isPortUnreachable = 1;
+                } else if (icmp6Resp->icmp6_type == ICMP6_DST_UNREACH) {
+                    const struct ip6_hdr* innerIp6 = (const struct ip6_hdr*)((const u_char*)icmp6Resp + sizeof(struct icmp6_hdr));
+                    const struct udphdr* innerUdp = (const struct udphdr*)((const u_char*)innerIp6 + sizeof(struct ip6_hdr));
+                    if (ntohs(innerUdp->dest) == (uint16_t)ports[i]) {
+                        printf("%s %d udp filtered\n", ipStr, ports[i]);
+                        portDone = 1;
+                        break;
+                    }
                 }
             }
 
@@ -420,7 +439,7 @@ void scanUDP(const char* interface, const struct addrinfo* ai, const int* ports,
             }
         }
 
-        // no ICMP response = port is open (as per assignment)
+        // no ICMP response = port is open
         if (!portDone && !gQuit)
             printf("%s %d udp open\n", ipStr, ports[i]);
     }
