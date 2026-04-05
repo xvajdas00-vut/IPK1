@@ -36,4 +36,5 @@ sudo ./ipk-L4-scan -i eth0 -t 80,443 -u 53 scanme.nmap.org
 - https://stackoverflow.com/questions/9642732/parsing-command-line-arguments-in-c
 - https://www.geeksforgeeks.org/computer-networks/calculation-of-tcp-checksum/
 - https://www.tcpdump.org/pcap.html
-- VUT FIT discord (xP)
+- https://gemini.google.com/app
+- VUT FIT discord
